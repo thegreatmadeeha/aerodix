@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AERODIX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      font-family: 'Silkscreen', monospace;
+    }
+
+    .landing {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+    }
+
+    .title {
+      font-size: clamp(42px, 9vw, 76px);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: #111111;
+    }
+
+    .drone-button {
+      border: none;
+      background: transparent;
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .drone-button:hover {
+      transform: scale(1.08);
+    }
+
+    .drone-image {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    /* Temporary artwork until your drone is added */
+    .drone-placeholder {
+      width: 76px;
+      height: 76px;
+      display: grid;
+      place-items: center;
+      border: 1px dashed #cccccc;
+      font-size: 10px;
+      color: #888888;
+    }
+
+    .drone-button.takeoff {
+      animation: takeoff 1.2s ease-in forwards;
+      pointer-events: none;
+    }
+
+    @keyframes takeoff {
+      0% {
+        transform: translate(0, 0) rotate(0deg);
+      }
+      35% {
+        transform: translate(0, -18px) rotate(-8deg);
+      }
+      100% {
+        transform: translate(120px, -180px) rotate(12deg);
+        opacity: 0;
+      }
+    }
+
+    .landing.departing .title {
+      animation: fadeout 0.7s ease forwards;
+    }
+
+    @keyframes fadeout {
+      to {
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .landing {
+        gap: 8px;
+      }
+
+      .drone-image,
+      .drone-placeholder {
+        width: 58px;
+        height: 58px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="landing" id="landing">
+    <div class="title">AERODIX</div>
+
+    <button
+      class="drone-button"
+      id="droneButton"
+      aria-label="Enter AERODIX"
+    >
+      <span class="drone-placeholder" id="placeholder">
+        YOUR DRONE
+      </span>
+
+    
+      <img class="drone-image"
+           src="assets/drone.png"
+           alt="AERODIX pixel drone">
+      -->
+    </button>
+  </main>
+
+  <script>
+    const drone = document.getElementById("droneButton");
+    const landing = document.getElementById("landing");
+
+    drone.addEventListener("click", () => {
+      if (drone.classList.contains("takeoff")) return;
+
+      drone.classList.add("takeoff");
+      landing.classList.add("departing");
+
+      setTimeout(() => {
+        window.location.href = "vision.html";
+      }, 1250);
+    });
+  </script>
+
+</body>
+</html>
