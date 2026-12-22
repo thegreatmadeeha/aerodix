@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<title>AERODIX</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -144,17 +144,20 @@ html, body {
   }
 }
 
-/* BRANDING */
+/* CONTROL INVITATION */
 
-.logo {
+.control-invitation {
   position: absolute;
   z-index: 5;
-  top: 25px;
-  left: 28px;
+  right: 82px;
+  bottom: 40px;
+
   color: #111111;
-  font-size: 11px;
-  letter-spacing: 2px;
-  opacity: 0.85;
+  font-family: 'Silkscreen', monospace;
+  font-size: clamp(7px, 1.2vw, 10px);
+  letter-spacing: 1px;
+  text-align: right;
+  white-space: nowrap;
 }
 
 /* CONTROL BUTTON */
@@ -181,7 +184,6 @@ html, body {
   justify-content: center;
 
   cursor: pointer;
-
   transition:
     background 0.25s ease,
     color 0.25s ease,
@@ -192,6 +194,26 @@ html, body {
   background: #111111;
   color: white;
   transform: rotate(90deg);
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .control-button {
+    right: 18px;
+    bottom: 18px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .control-invitation {
+    right: 64px;
+    bottom: 24px;
+    max-width: calc(100vw - 125px);
+    white-space: normal;
+    line-height: 1.8;
+    font-size: 7px;
+  }
 }
 
 /* ACTIVATION */
@@ -207,18 +229,15 @@ html, body {
   }
 }
 
-@media (max-width: 600px) {
-  .logo {
-    top: 18px;
-    left: 18px;
-    font-size: 9px;
+@media (prefers-reduced-motion: reduce) {
+  .main-image,
+  .echo-one,
+  .echo-two {
+    animation: none;
   }
 
-  .control-button {
-    right: 18px;
-    bottom: 18px;
-    width: 36px;
-    height: 36px;
+  .scene.departing {
+    animation: none;
   }
 }
 </style>
@@ -252,12 +271,14 @@ html, body {
 
   </div>
 
-  <div class="logo">AERODIX</div>
+  <div class="control-invitation">
+    BEHOLD THE THRONE OF THEE CONTROL CUBICLE
+  </div>
 
   <button
     class="control-button"
     id="controlButton"
-    aria-label=" Behold the throne of thee control room"
+    aria-label="Open control room"
   >+</button>
 
 </main>
