@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AERODIX</title>
+
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,396 +12,268 @@
 
 <style>
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #111;
-    font-family: 'Silkscreen', cursive;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  font-family: 'Silkscreen', monospace;
 }
 
 .scene {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    isolation: isolate;
-    background: #111;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  isolation: isolate;
 }
 
-/* AERIAL FOOTAGE */
+/* BACKGROUND GEOMETRY */
 
-#roadVideo {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    z-index: 0;
+.geometry {
+  position: absolute;
+  inset: 0;
+  opacity: 0.3;
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      135deg,
+      transparent 49.8%,
+      #dce5e3 50%,
+      transparent 50.2%
+    ),
+    linear-gradient(
+      45deg,
+      transparent 49.8%,
+      #e8e9e7 50%,
+      transparent 50.2%
+    );
+
+  background-size: 180px 180px;
 }
 
-/* SUBTLE VISOR SHADING */
+/* ARTWORK */
 
-.scene::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background:
-        radial-gradient(
-            ellipse at center,
-            transparent 55%,
-            rgba(0,0,0,0.16) 100%
-        );
+.artwork {
+  position: relative;
+  width: min(430px, 78vw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  cursor: default;
 }
 
-/* PIXEL DETECTION */
-
-.detection-layer {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
+.artwork img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
 }
 
-.target {
-    position: absolute;
-    width: 64px;
-    height: 64px;
-    border: 1px solid rgba(255,255,255,0.9);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transform: translate(-50%, -50%);
-    opacity: 0;
-    transition: opacity 0.25s ease;
+/* MAIN IMAGE */
+
+.main-image {
+  z-index: 3;
+  animation: float 4s ease-in-out infinite;
 }
 
-.pixel-art {
-    display: grid;
-    grid-template-columns: repeat(7, 5px);
-    grid-template-rows: repeat(8, 5px);
-    gap: 1px;
-    image-rendering: pixelated;
+/* MOVING ECHOES */
+
+.echo-one {
+  z-index: 2;
+  opacity: 0.16;
+  animation: echoOne 3.2s ease-in-out infinite;
 }
 
-.pixel {
-    width: 5px;
-    height: 5px;
+.echo-two {
+  z-index: 1;
+  opacity: 0.08;
+  animation: echoTwo 4.5s ease-in-out infinite;
 }
 
-.pixel.b { background: #292929; }
-.pixel.g { background: #777777; }
-.pixel.w { background: #d7d7d7; }
-.pixel.y { background: #d7b75b; }
-.pixel.r { background: #a65b55; }
-.pixel.p { background: #77718f; }
-.pixel.t { background: #b8a58b; }
+@keyframes float {
+  0%, 100% {
+    transform: translate(0, 0) rotate(-3deg);
+  }
 
-/* VISOR ARTWORK */
+  25% {
+    transform: translate(7px, -12px) rotate(2deg);
+  }
 
-.visor-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    pointer-events: none;
+  50% {
+    transform: translate(-4px, -20px) rotate(-1deg);
+  }
+
+  75% {
+    transform: translate(-8px, -7px) rotate(3deg);
+  }
 }
 
-/* MINIMAL BRANDING */
+@keyframes echoOne {
+  0%, 100% {
+    transform: translate(-10px, 7px) scale(0.96);
+    opacity: 0.08;
+  }
+
+  50% {
+    transform: translate(13px, -12px) scale(1.04);
+    opacity: 0.2;
+  }
+}
+
+@keyframes echoTwo {
+  0%, 100% {
+    transform: translate(10px, -5px) scale(1.02);
+    opacity: 0.04;
+  }
+
+  50% {
+    transform: translate(-13px, 10px) scale(0.94);
+    opacity: 0.13;
+  }
+}
+
+/* BRANDING */
 
 .logo {
-    position: absolute;
-    z-index: 4;
-    top: 25px;
-    left: 28px;
-    color: white;
-    font-size: 11px;
-    letter-spacing: 2px;
-    opacity: 0.85;
-    pointer-events: none;
+  position: absolute;
+  z-index: 5;
+  top: 25px;
+  left: 28px;
+  color: #111111;
+  font-size: 11px;
+  letter-spacing: 2px;
+  opacity: 0.85;
 }
 
-/* CIRCULAR CONTROL */
+/* CONTROL BUTTON */
 
 .control-button {
-    position: absolute;
-    z-index: 5;
-    right: 30px;
-    bottom: 28px;
-    width: 38px;
-    height: 38px;
-    border: 1px solid rgba(255,255,255,0.9);
-    border-radius: 50%;
-    background: rgba(0,0,0,0.12);
-    color: white;
-    font-family: 'Silkscreen', cursive;
-    font-size: 17px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background 0.25s, transform 0.25s;
+  position: absolute;
+  z-index: 5;
+  right: 30px;
+  bottom: 28px;
+
+  width: 42px;
+  height: 42px;
+
+  border: 1px solid #222222;
+  border-radius: 50%;
+  background: transparent;
+  color: #111111;
+
+  font-family: 'Silkscreen', monospace;
+  font-size: 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.3s ease;
 }
 
 .control-button:hover {
-    background: rgba(255,255,255,0.2);
-    transform: scale(1.08);
+  background: #111111;
+  color: white;
+  transform: rotate(90deg);
+}
+
+/* ACTIVATION */
+
+.scene.departing {
+  animation: leave 0.7s ease forwards;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+  }
 }
 
 @media (max-width: 600px) {
-    .logo {
-        top: 18px;
-        left: 18px;
-        font-size: 9px;
-    }
+  .logo {
+    top: 18px;
+    left: 18px;
+    font-size: 9px;
+  }
 
-    .control-button {
-        right: 18px;
-        bottom: 18px;
-        width: 34px;
-        height: 34px;
-    }
-
-    .target {
-        width: 54px;
-        height: 54px;
-    }
-
-    .pixel-art {
-        transform: scale(0.85);
-    }
+  .control-button {
+    right: 18px;
+    bottom: 18px;
+    width: 36px;
+    height: 36px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<main class="scene">
+<main class="scene" id="scene">
 
-    <video
-        id="roadVideo"
-        autoplay
-        muted
-        loop
-        playsinline
-        preload="auto"
-    >
-        <source src="assets/dhaka-road.mp4" type="video/mp4">
-    </video>
+  <div class="geometry"></div>
 
-    <div class="detection-layer" id="detectionLayer">
-
-        <div class="target" id="bottle">
-            <div class="pixel-art"></div>
-        </div>
-
-        <div class="target" id="wrapper">
-            <div class="pixel-art"></div>
-        </div>
-
-        <div class="target" id="bag">
-            <div class="pixel-art"></div>
-        </div>
-
-    </div>
+  <div class="artwork">
 
     <img
-        class="visor-overlay"
-        src="assets/visor.png"
-        alt=""
+      class="echo-two"
+      src="assets/dixvisor.png"
+      alt=""
     >
 
-    <div class="logo">AERODIX</div>
+    <img
+      class="echo-one"
+      src="assets/dixvisor.png"
+      alt=""
+    >
 
-    <button
-        class="control-button"
-        aria-label="Open control room"
-        onclick="window.location.href='control.html'"
-    >+</button>
+    <img
+      class="main-image"
+      src="assets/dixvisor.png"
+      alt="AERODIX DIX visor"
+    >
+
+  </div>
+
+  <div class="logo">AERODIX</div>
+
+  <button
+    class="control-button"
+    id="controlButton"
+    aria-label=" Behold the throne of thee control room"
+  >+</button>
 
 </main>
 
 <script>
-const video = document.getElementById("roadVideo");
+const scene = document.getElementById("scene");
+const controlButton = document.getElementById("controlButton");
 
-/* PIXEL ART */
+controlButton.addEventListener("click", () => {
+  controlButton.disabled = true;
+  scene.classList.add("departing");
 
-const artwork = {
-    bottle: [
-        "..BBB..",
-        "..BGB..",
-        "..BBB..",
-        "...B...",
-        "..BWB..",
-        "..BBB..",
-        "..BBB..",
-        "...B..."
-    ],
-
-    wrapper: [
-        "BBBBBBB",
-        "BRRRRRB",
-        "BRRRRRB",
-        "BRRRRRB",
-        "BBBBBBB",
-        ".......",
-        ".......",
-        "......."
-    ],
-
-    bag: [
-        ".BBBBB.",
-        "BB...BB",
-        "B.....B",
-        "BB...BB",
-        ".BBBBB.",
-        ".B...B.",
-        "BB...BB",
-        "BBBBBBB"
-    ]
-};
-
-const pixelClasses = {
-    B: "b",
-    G: "g",
-    W: "w",
-    Y: "y",
-    R: "r",
-    P: "p",
-    T: "t"
-};
-
-function drawPixelArt(element, rows) {
-    const grid = element.querySelector(".pixel-art");
-
-    rows.forEach(row => {
-        [...row].forEach(char => {
-            const pixel = document.createElement("span");
-
-            pixel.className = "pixel";
-
-            if (pixelClasses[char]) {
-                pixel.classList.add(pixelClasses[char]);
-            }
-
-            grid.appendChild(pixel);
-        });
-    });
-}
-
-drawPixelArt(document.getElementById("bottle"), artwork.bottle);
-drawPixelArt(document.getElementById("wrapper"), artwork.wrapper);
-drawPixelArt(document.getElementById("bag"), artwork.bag);
-
-
-/* SIMULATED AERIAL DETECTION PATHS
-
-   Coordinates are percentages of the video frame.
-   Adjust these after previewing the overlays against
-   the actual footage.
-*/
-
-const detections = [
-    {
-        id: "bottle",
-        start: 2.0,
-        end: 10.5,
-        path: [
-            { time: 2.0, x: 27, y: 61 },
-            { time: 5.0, x: 33, y: 57 },
-            { time: 8.0, x: 39, y: 54 },
-            { time: 10.5, x: 43, y: 51 }
-        ]
-    },
-
-    {
-        id: "wrapper",
-        start: 4.0,
-        end: 13.0,
-        path: [
-            { time: 4.0, x: 67, y: 65 },
-            { time: 7.0, x: 62, y: 61 },
-            { time: 10.0, x: 57, y: 57 },
-            { time: 13.0, x: 52, y: 54 }
-        ]
-    },
-
-    {
-        id: "bag",
-        start: 7.0,
-        end: 14.5,
-        path: [
-            { time: 7.0, x: 77, y: 43 },
-            { time: 9.0, x: 72, y: 46 },
-            { time: 12.0, x: 67, y: 49 },
-            { time: 14.5, x: 63, y: 53 }
-        ]
-    }
-];
-
-
-/* INTERPOLATE OBJECT POSITIONS */
-
-function interpolate(path, time) {
-    for (let i = 0; i < path.length - 1; i++) {
-        const a = path[i];
-        const b = path[i + 1];
-
-        if (time >= a.time && time <= b.time) {
-            const progress =
-                (time - a.time) / (b.time - a.time);
-
-            return {
-                x: a.x + (b.x - a.x) * progress,
-                y: a.y + (b.y - a.y) * progress
-            };
-        }
-    }
-
-    return path[path.length - 1];
-}
-
-
-/* UPDATE THE DETECTION OVERLAYS */
-
-function updateDetections() {
-    const time = video.currentTime;
-
-    detections.forEach(item => {
-        const element = document.getElementById(item.id);
-
-        if (time < item.start || time > item.end) {
-            element.style.opacity = "0";
-            return;
-        }
-
-        const position = interpolate(item.path, time);
-
-        element.style.left = position.x + "%";
-        element.style.top = position.y + "%";
-        element.style.opacity = "1";
-    });
-}
-
-video.addEventListener("timeupdate", updateDetections);
-video.addEventListener("seeked", updateDetections);
-
-video.addEventListener("loadedmetadata", () => {
-    video.play().catch(() => {});
-    updateDetections();
+  setTimeout(() => {
+    window.location.href = "control.html";
+  }, 700);
 });
-
-video.play().catch(() => {});
 </script>
 
 </body>
