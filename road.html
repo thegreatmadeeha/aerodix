@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERODIX</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #111;
+    font-family: 'Silkscreen', cursive;
+}
+
+.scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    isolation: isolate;
+    background: #111;
+}
+
+/* AERIAL FOOTAGE */
+
+#roadVideo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 0;
+}
+
+/* SUBTLE VISOR SHADING */
+
+.scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            ellipse at center,
+            transparent 55%,
+            rgba(0,0,0,0.16) 100%
+        );
+}
+
+/* PIXEL DETECTION */
+
+.detection-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.target {
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    border: 1px solid rgba(255,255,255,0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.pixel-art {
+    display: grid;
+    grid-template-columns: repeat(7, 5px);
+    grid-template-rows: repeat(8, 5px);
+    gap: 1px;
+    image-rendering: pixelated;
+}
+
+.pixel {
+    width: 5px;
+    height: 5px;
+}
+
+.pixel.b { background: #292929; }
+.pixel.g { background: #777777; }
+.pixel.w { background: #d7d7d7; }
+.pixel.y { background: #d7b75b; }
+.pixel.r { background: #a65b55; }
+.pixel.p { background: #77718f; }
+.pixel.t { background: #b8a58b; }
+
+/* VISOR ARTWORK */
+
+.visor-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+/* MINIMAL BRANDING */
+
+.logo {
+    position: absolute;
+    z-index: 4;
+    top: 25px;
+    left: 28px;
+    color: white;
+    font-size: 11px;
+    letter-spacing: 2px;
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+/* CIRCULAR CONTROL */
+
+.control-button {
+    position: absolute;
+    z-index: 5;
+    right: 30px;
+    bottom: 28px;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(255,255,255,0.9);
+    border-radius: 50%;
+    background: rgba(0,0,0,0.12);
+    color: white;
+    font-family: 'Silkscreen', cursive;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.25s, transform 0.25s;
+}
+
+.control-button:hover {
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.08);
+}
+
+@media (max-width: 600px) {
+    .logo {
+        top: 18px;
+        left: 18px;
+        font-size: 9px;
+    }
+
+    .control-button {
+        right: 18px;
+        bottom: 18px;
+        width: 34px;
+        height: 34px;
+    }
+
+    .target {
+        width: 54px;
+        height: 54px;
+    }
+
+    .pixel-art {
+        transform: scale(0.85);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="scene">
+
+    <video
+        id="roadVideo"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+    >
+        <source src="assets/dhaka-road.mp4" type="video/mp4">
+    </video>
+
+    <div class="detection-layer" id="detectionLayer">
+
+        <div class="target" id="bottle">
+            <div class="pixel-art"></div>
+        </div>
+
+        <div class="target" id="wrapper">
+            <div class="pixel-art"></div>
+        </div>
+
+        <div class="target" id="bag">
+            <div class="pixel-art"></div>
+        </div>
+
+    </div>
+
+    <img
+        class="visor-overlay"
+        src="assets/visor.png"
+        alt=""
+    >
+
+    <div class="logo">AERODIX</div>
+
+    <button
+        class="control-button"
+        aria-label="Open control room"
+        onclick="window.location.href='control.html'"
+    >+</button>
+
+</main>
+
+<script>
+const video = document.getElementById("roadVideo");
+
+/* PIXEL ART */
+
+const artwork = {
+    bottle: [
+        "..BBB..",
+        "..BGB..",
+        "..BBB..",
+        "...B...",
+        "..BWB..",
+        "..BBB..",
+        "..BBB..",
+        "...B..."
+    ],
+
+    wrapper: [
+        "BBBBBBB",
+        "BRRRRRB",
+        "BRRRRRB",
+        "BRRRRRB",
+        "BBBBBBB",
+        ".......",
+        ".......",
+        "......."
+    ],
+
+    bag: [
+        ".BBBBB.",
+        "BB...BB",
+        "B.....B",
+        "BB...BB",
+        ".BBBBB.",
+        ".B...B.",
+        "BB...BB",
+        "BBBBBBB"
+    ]
+};
+
+const pixelClasses = {
+    B: "b",
+    G: "g",
+    W: "w",
+    Y: "y",
+    R: "r",
+    P: "p",
+    T: "t"
+};
+
+function drawPixelArt(element, rows) {
+    const grid = element.querySelector(".pixel-art");
+
+    rows.forEach(row => {
+        [...row].forEach(char => {
+            const pixel = document.createElement("span");
+
+            pixel.className = "pixel";
+
+            if (pixelClasses[char]) {
+                pixel.classList.add(pixelClasses[char]);
+            }
+
+            grid.appendChild(pixel);
+        });
+    });
+}
+
+drawPixelArt(document.getElementById("bottle"), artwork.bottle);
+drawPixelArt(document.getElementById("wrapper"), artwork.wrapper);
+drawPixelArt(document.getElementById("bag"), artwork.bag);
+
+
+/* SIMULATED AERIAL DETECTION PATHS
+
+   Coordinates are percentages of the video frame.
+   Adjust these after previewing the overlays against
+   the actual footage.
+*/
+
+const detections = [
+    {
+        id: "bottle",
+        start: 2.0,
+        end: 10.5,
+        path: [
+            { time: 2.0, x: 27, y: 61 },
+            { time: 5.0, x: 33, y: 57 },
+            { time: 8.0, x: 39, y: 54 },
+            { time: 10.5, x: 43, y: 51 }
+        ]
+    },
+
+    {
+        id: "wrapper",
+        start: 4.0,
+        end: 13.0,
+        path: [
+            { time: 4.0, x: 67, y: 65 },
+            { time: 7.0, x: 62, y: 61 },
+            { time: 10.0, x: 57, y: 57 },
+            { time: 13.0, x: 52, y: 54 }
+        ]
+    },
+
+    {
+        id: "bag",
+        start: 7.0,
+        end: 14.5,
+        path: [
+            { time: 7.0, x: 77, y: 43 },
+            { time: 9.0, x: 72, y: 46 },
+            { time: 12.0, x: 67, y: 49 },
+            { time: 14.5, x: 63, y: 53 }
+        ]
+    }
+];
+
+
+/* INTERPOLATE OBJECT POSITIONS */
+
+function interpolate(path, time) {
+    for (let i = 0; i < path.length - 1; i++) {
+        const a = path[i];
+        const b = path[i + 1];
+
+        if (time >= a.time && time <= b.time) {
+            const progress =
+                (time - a.time) / (b.time - a.time);
+
+            return {
+                x: a.x + (b.x - a.x) * progress,
+                y: a.y + (b.y - a.y) * progress
+            };
+        }
+    }
+
+    return path[path.length - 1];
+}
+
+
+/* UPDATE THE DETECTION OVERLAYS */
+
+function updateDetections() {
+    const time = video.currentTime;
+
+    detections.forEach(item => {
+        const element = document.getElementById(item.id);
+
+        if (time < item.start || time > item.end) {
+            element.style.opacity = "0";
+            return;
+        }
+
+        const position = interpolate(item.path, time);
+
+        element.style.left = position.x + "%";
+        element.style.top = position.y + "%";
+        element.style.opacity = "1";
+    });
+}
+
+video.addEventListener("timeupdate", updateDetections);
+video.addEventListener("seeked", updateDetections);
+
+video.addEventListener("loadedmetadata", () => {
+    video.play().catch(() => {});
+    updateDetections();
+});
+
+video.play().catch(() => {});
+</script>
+
+</body>
+</html>
