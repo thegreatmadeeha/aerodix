@@ -670,20 +670,36 @@ document.getElementById("next").onclick = () => {
 
 restoreVisuals();
 
-/* VIDEO FALLBACK */
+/* VIDEO PLAYBACK */
 
 const video = document.getElementById("roadVideo");
 const fallback = document.getElementById("videoFallback");
 
-video.addEventListener("error", () => {
-  fallback.style.display = "flex";
-  video.style.display = "none";
-});
+video.muted = true;
+video.defaultMuted = true;
+video.playsInline = true;
 
-video.addEventListener("loadeddata", () => {
+function startVideo() {
+  video.play().catch(error => {
+    console.log("Video playback issue:", error);
+  });
+}
+
+video.addEventListener("loadedmetadata", startVideo);
+video.addEventListener("canplay", startVideo);
+
+video.addEventListener("playing", () => {
   fallback.style.display = "none";
   video.style.display = "block";
 });
+
+video.addEventListener("error", () => {
+  console.log("Video loading error:", video.error);
+  fallback.style.display = "flex";
+});
+
+startVideo();
+  
 </script>
 
 </body>
