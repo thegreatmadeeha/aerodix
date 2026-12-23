@@ -1,0 +1,690 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERODIX | Control Cubicle</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 0;
+  font-family: 'Silkscreen', monospace;
+}
+
+.heading {
+  font-size: clamp(10px, 2vw, 15px);
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+  color: #111;
+  text-align: center;
+}
+
+.machine {
+  position: relative;
+  width: min(94vw, 620px);
+  aspect-ratio: 964 / 1536;
+}
+
+.artwork {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* VIDEO DISPLAY */
+
+.screen {
+  position: absolute;
+  left: 8.3%;
+  top: 16.15%;
+  width: 79.7%;
+  height: 50.65%;
+  overflow: hidden;
+  background: #111;
+}
+
+#roadVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* VIDEO FALLBACK */
+
+.video-fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: #fff;
+  align-items: center;
+  justify-content: center;
+}
+
+/* VISUAL MONITORING INDICATOR */
+
+.monitor-indicator {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #777;
+  z-index: 2;
+}
+
+.monitor-indicator.active {
+  background: #00a896;
+  box-shadow: 0 0 8px rgba(0,168,150,.7);
+}
+
+/* WASTE MARKERS */
+
+.marker {
+  position: absolute;
+  z-index: 2;
+  display: none;
+  border: 2px dashed #00a896;
+  pointer-events: none;
+}
+
+.marker.visible {
+  display: block;
+}
+
+.marker.classified {
+  border-style: solid;
+  border-color: #e2a33a;
+}
+
+.marker.tracked {
+  animation: tracking 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes tracking {
+  from { opacity: .35; }
+  to { opacity: 1; }
+}
+
+/* LOCATION MARKERS */
+
+.location-pin {
+  position: absolute;
+  display: none;
+  z-index: 3;
+  width: 13px;
+  height: 13px;
+  border: 2px solid white;
+  background: #00a896;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(0,168,150,.35);
+}
+
+.location-pin.visible {
+  display: block;
+}
+
+/* CALCULATION VISUAL */
+
+.calculation-visual {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 5%;
+  padding: 10%;
+  background: rgba(255,255,255,.84);
+  z-index: 4;
+}
+
+.calculation-visual.visible {
+  display: flex;
+}
+
+.bar {
+  width: 12%;
+  height: var(--height);
+  background: #00a896;
+  border: 1px solid #111;
+  transform-origin: bottom;
+  animation: grow .6s ease-out both;
+}
+
+@keyframes grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+/* DIXTIONARY */
+
+.dictionary {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: none;
+  overflow-y: auto;
+  background: #fff;
+  color: #111;
+  padding: 6%;
+  font-family: 'Silkscreen', monospace;
+  font-size: clamp(7px, 1.35vw, 10px);
+  line-height: 1.9;
+}
+
+.dictionary.open {
+  display: block;
+}
+
+.dictionary h2 {
+  font-size: clamp(12px, 2vw, 16px);
+  margin: 0 0 12px;
+}
+
+.dictionary p {
+  margin: 6px 0;
+}
+
+.dictionary strong {
+  color: #008b7c;
+}
+
+.dictionary-close {
+  display: block;
+  margin: 15px auto 0;
+  padding: 7px 14px;
+  background: white;
+  border: 2px solid black;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+/* INVISIBLE BUTTON HIT AREAS */
+
+.key {
+  position: absolute;
+  z-index: 8;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key:active {
+  background: rgba(0,168,150,.17);
+}
+
+.key:focus-visible {
+  outline: 2px dashed #00a896;
+  outline-offset: -4px;
+}
+
+/* DIXTION SQUARE */
+
+.key-dictionary {
+  left: 8.3%;
+  top: 2.3%;
+  width: 10.5%;
+  height: 6.6%;
+}
+
+/* FIRST ROW */
+
+.key-dixtor {
+  left: 8.5%;
+  top: 69.8%;
+  width: 25.3%;
+  height: 6.5%;
+}
+
+.key-det {
+  left: 36.8%;
+  top: 69.8%;
+  width: 25.4%;
+  height: 6.5%;
+}
+
+.key-ssif {
+  left: 64.2%;
+  top: 69.8%;
+  width: 25.1%;
+  height: 6.5%;
+}
+
+/* SECOND ROW */
+
+.key-date {
+  left: 8.5%;
+  top: 76.75%;
+  width: 25.3%;
+  height: 6.5%;
+}
+
+.key-drack {
+  left: 36.8%;
+  top: 76.75%;
+  width: 25.4%;
+  height: 6.5%;
+}
+
+.key-coun {
+  left: 64.2%;
+  top: 76.75%;
+  width: 25.1%;
+  height: 6.5%;
+}
+
+/* THIRD ROW */
+
+.key-cal {
+  left: 8.5%;
+  top: 83.3%;
+  width: 25.3%;
+  height: 6.5%;
+}
+
+.key-rset {
+  left: 36.8%;
+  top: 83.3%;
+  width: 25.4%;
+  height: 6.5%;
+}
+
+.key-rlear {
+  left: 64.2%;
+  top: 83.3%;
+  width: 25.1%;
+  height: 6.5%;
+}
+
+/* BOTTOM ROW */
+
+.key-home {
+  left: 23.5%;
+  top: 89.8%;
+  width: 25.2%;
+  height: 6.5%;
+}
+
+.key-next {
+  left: 50.6%;
+  top: 89.8%;
+  width: 25.4%;
+  height: 6.5%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="heading">CONTROL CUBICLE</div>
+
+<main class="machine">
+
+  <!-- YOUR CALCULATOR ARTWORK -->
+  <img
+    class="artwork"
+    src="assets/dixculator.png"
+
+  >
+
+  <!-- SCREEN -->
+  <div class="screen">
+
+    <video
+      id="roadVideo"
+      src="assets/dhaka-road.mp4"
+      autoplay
+      muted
+      loop
+      playsinline
+    ></video>
+
+    <div class="video-fallback" id="videoFallback"></div>
+
+    <div class="monitor-indicator" id="monitorIndicator"></div>
+
+    <!-- DETECTION MARKERS -->
+    <div class="marker" id="marker1"
+      style="left:18%; top:30%; width:12%; height:14%;"></div>
+
+    <div class="marker" id="marker2"
+      style="left:57%; top:53%; width:14%; height:12%;"></div>
+
+    <div class="marker" id="marker3"
+      style="left:77%; top:23%; width:9%; height:13%;"></div>
+
+    <!-- LOCATION MARKERS -->
+    <div class="location-pin" id="pin1"
+      style="left:23%; top:34%;"></div>
+
+    <div class="location-pin" id="pin2"
+      style="left:62%; top:56%;"></div>
+
+    <div class="location-pin" id="pin3"
+      style="left:80%; top:26%;"></div>
+
+    <!-- CALCULATION GRAPH -->
+    <div class="calculation-visual" id="calculationVisual">
+      <div class="bar" style="--height:35%;"></div>
+      <div class="bar" style="--height:65%;"></div>
+      <div class="bar" style="--height:48%;"></div>
+      <div class="bar" style="--height:85%;"></div>
+      <div class="bar" style="--height:57%;"></div>
+    </div>
+
+    <!-- DIXTIONARY -->
+    <div class="dictionary" id="dictionary">
+
+      <h2>DIXTIONARY</h2>
+
+      <p><strong>DIXTOR</strong> — Controls monitoring.</p>
+      <p><strong>DET</strong> — Detects waste.</p>
+      <p><strong>SSIF</strong> — Classifies detected waste.</p>
+      <p><strong>D-ATE</strong> — Identifies waste locations.</p>
+      <p><strong>DRACK</strong> — Tracks waste over time.</p>
+      <p><strong>COUN</strong> — Counts detected objects.</p>
+      <p><strong>CAL</strong> — Calculates quantities and statistics.</p>
+      <p><strong>R-SET</strong> — Resets the simulation.</p>
+      <p><strong>R-LEAR</strong> — Clears current results.</p>
+      <p><strong>DIX</strong> — Returns to the homepage.</p>
+      <p><strong>NEXT</strong> — Proceeds to the next stage.</p>
+
+      <button class="dictionary-close" id="closeDictionary">
+        CLOSE
+      </button>
+
+    </div>
+  </div>
+
+  <!-- BUTTONS -->
+
+  <button class="key key-dictionary" id="dictionaryButton"
+    aria-label="DIXTIONARY"></button>
+
+  <button class="key key-dixtor" id="dixtor"
+    aria-label="Monitoring"></button>
+
+  <button class="key key-det" id="det"
+    aria-label="Detect"></button>
+
+  <button class="key key-ssif" id="ssif"
+    aria-label="Classify"></button>
+
+  <button class="key key-date" id="date"
+    aria-label="Locate"></button>
+
+  <button class="key key-drack" id="drack"
+    aria-label="Track"></button>
+
+  <button class="key key-coun" id="coun"
+    aria-label="Count"></button>
+
+  <button class="key key-cal" id="cal"
+    aria-label="Calculate"></button>
+
+  <button class="key key-rset" id="rset"
+    aria-label="Reset"></button>
+
+  <button class="key key-rlear" id="rlear"
+    aria-label="Clear"></button>
+
+  <button class="key key-home" id="home"
+    aria-label="Home"></button>
+
+  <button class="key key-next" id="next"
+    aria-label="Next"></button>
+
+</main>
+
+<script>
+/* AERODIX SIMULATION */
+
+const initialState = {
+  monitoring: false,
+  detected: false,
+  classified: false,
+  located: false,
+  tracking: false,
+  counted: false,
+  calculated: false
+};
+
+let state;
+
+try {
+  state = {
+    ...initialState,
+    ...JSON.parse(localStorage.getItem("aerodixState"))
+  };
+} catch {
+  state = { ...initialState };
+}
+
+function saveState() {
+  localStorage.setItem("aerodixState", JSON.stringify(state));
+}
+
+const dictionary = document.getElementById("dictionary");
+const indicator = document.getElementById("monitorIndicator");
+const calculation = document.getElementById("calculationVisual");
+
+const markers = [
+  document.getElementById("marker1"),
+  document.getElementById("marker2"),
+  document.getElementById("marker3")
+];
+
+const pins = [
+  document.getElementById("pin1"),
+  document.getElementById("pin2"),
+  document.getElementById("pin3")
+];
+
+function clearVisuals() {
+  markers.forEach(m => {
+    m.classList.remove("visible", "classified", "tracked");
+  });
+
+  pins.forEach(p => p.classList.remove("visible"));
+
+  calculation.classList.remove("visible");
+}
+
+function restoreVisuals() {
+  indicator.classList.toggle("active", state.monitoring);
+
+  markers.forEach(m => {
+    m.classList.toggle("visible", state.detected);
+    m.classList.toggle("classified", state.classified);
+    m.classList.toggle("tracked", state.tracking);
+  });
+
+  pins.forEach(p => {
+    p.classList.toggle("visible", state.located);
+  });
+
+  calculation.classList.toggle("visible", state.calculated);
+}
+
+function requireDetection() {
+  return state.detected;
+}
+
+/* DIXTIONARY */
+
+document.getElementById("dictionaryButton").onclick = () => {
+  dictionary.classList.toggle("open");
+};
+
+document.getElementById("closeDictionary").onclick = () => {
+  dictionary.classList.remove("open");
+};
+
+/* DIXTOR */
+
+document.getElementById("dixtor").onclick = () => {
+  state.monitoring = !state.monitoring;
+  indicator.classList.toggle("active", state.monitoring);
+  saveState();
+};
+
+/* DET */
+
+document.getElementById("det").onclick = () => {
+  state.detected = true;
+  state.classified = false;
+  state.located = false;
+  state.tracking = false;
+  state.counted = false;
+  state.calculated = false;
+
+  restoreVisuals();
+  saveState();
+};
+
+/* SSIF */
+
+document.getElementById("ssif").onclick = () => {
+  if (!requireDetection()) return;
+
+  state.classified = true;
+  restoreVisuals();
+  saveState();
+};
+
+/* D-ATE */
+
+document.getElementById("date").onclick = () => {
+  if (!requireDetection()) return;
+
+  state.located = true;
+  restoreVisuals();
+  saveState();
+};
+
+/* DRACK */
+
+document.getElementById("drack").onclick = () => {
+  if (!requireDetection()) return;
+
+  state.tracking = !state.tracking;
+  restoreVisuals();
+  saveState();
+};
+
+/* COUN */
+
+document.getElementById("coun").onclick = () => {
+  if (!requireDetection()) return;
+
+  state.counted = !state.counted;
+
+  markers.forEach(m => {
+    m.style.borderWidth = state.counted ? "4px" : "2px";
+  });
+
+  saveState();
+};
+
+/* CAL */
+
+document.getElementById("cal").onclick = () => {
+  if (!requireDetection()) return;
+
+  state.calculated = !state.calculated;
+  restoreVisuals();
+  saveState();
+};
+
+/* R-LEAR */
+
+document.getElementById("rlear").onclick = () => {
+  state.detected = false;
+  state.classified = false;
+  state.located = false;
+  state.tracking = false;
+  state.counted = false;
+  state.calculated = false;
+
+  clearVisuals();
+  saveState();
+};
+
+/* R-SET */
+
+document.getElementById("rset").onclick = () => {
+  state = { ...initialState };
+
+  markers.forEach(m => {
+    m.style.borderWidth = "2px";
+  });
+
+  clearVisuals();
+  restoreVisuals();
+  saveState();
+};
+
+/* DIX — HOME */
+
+document.getElementById("home").onclick = () => {
+  window.location.href = "index.html";
+};
+
+/* NEXT */
+
+document.getElementById("next").onclick = () => {
+  window.location.href = "deployment.html";
+};
+
+/* RESTORE SAVED STATE */
+
+restoreVisuals();
+
+/* VIDEO FALLBACK */
+
+const video = document.getElementById("roadVideo");
+const fallback = document.getElementById("videoFallback");
+
+video.addEventListener("error", () => {
+  fallback.style.display = "flex";
+  video.style.display = "none";
+});
+
+video.addEventListener("loadeddata", () => {
+  fallback.style.display = "none";
+  video.style.display = "block";
+});
+</script>
+
+</body>
+</html>
